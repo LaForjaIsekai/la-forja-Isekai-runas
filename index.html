@@ -67,7 +67,7 @@
     }
 
     /* ========================================================= */
-    /* SIDEBAR FLOTANTE DE REDES + CATÁLOGO (60px, VERTICAL)     */
+    /* SIDEBAR FLOTANTE DE REDES + CATÁLOGO (48px, VERTICAL)     */
     /* ========================================================= */
     .social-sidebar {
       position: fixed;
@@ -78,30 +78,98 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 22px;
-      padding: 20px 15px;
+      gap: 18px;
+      padding: 18px 13px;
       background: rgba(16, 11, 8, 0.88);
       border: 1.5px solid rgba(154, 107, 38, 0.45);
-      border-radius: 16px;
+      border-radius: 15px;
       box-shadow:
         0 10px 28px rgba(0, 0, 0, 0.85),
         inset 0 1px 1px rgba(255, 230, 150, 0.12);
       backdrop-filter: blur(6px);
+      transition: transform 0.28s ease, opacity 0.25s ease;
+    }
+
+    .social-sidebar.is-hidden {
+      transform: translate(calc(100% + 30px), -50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Mini botón X para cerrar/ocultar */
+    .sidebar-close-btn {
+      position: absolute;
+      top: -9px;
+      left: -9px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1c140f;
+      border: 1.5px solid rgba(227, 200, 120, 0.55);
+      color: #e3c878;
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sidebar-close-btn:hover {
+      background: #2e2017;
+      color: #fde047;
+      border-color: #fde047;
+      transform: scale(1.12);
+    }
+
+    /* Pestaña discreta para volver a mostrar el sidebar si se ocultó */
+    .sidebar-reopen-btn {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 24;
+      padding: 10px 7px;
+      background: rgba(16, 11, 8, 0.88);
+      border: 1.5px solid rgba(154, 107, 38, 0.45);
+      border-right: none;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+      color: #e3c878;
+      cursor: pointer;
+      box-shadow: -4px 6px 18px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sidebar-reopen-btn.is-visible {
+      display: flex;
+    }
+
+    .sidebar-reopen-btn:hover {
+      color: #fde047;
+      background: rgba(28, 19, 13, 0.95);
     }
 
     .social-sidebar a {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 60px;
-      height: 60px;
-      color: #e3c878; /* Tono dorado cálido unificado */
+      width: 48px;
+      height: 48px;
+      color: #e3c878;
       transition: transform 0.22s ease, color 0.22s ease, filter 0.22s ease;
     }
 
     .social-sidebar a svg {
-      width: 60px;
-      height: 60px;
+      width: 48px;
+      height: 48px;
       fill: currentColor;
     }
 
@@ -112,7 +180,7 @@
     }
 
     .sidebar-divider {
-      width: 38px;
+      width: 32px;
       height: 1.5px;
       background: rgba(227, 200, 120, 0.28);
       border-radius: 2px;
@@ -120,17 +188,17 @@
 
     @media (max-width: 860px) {
       .social-sidebar {
-        right: 8px;
-        gap: 14px;
-        padding: 12px 9px;
+        right: 10px;
+        gap: 13px;
+        padding: 13px 10px;
       }
       .social-sidebar a,
       .social-sidebar a svg {
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
       }
       .sidebar-divider {
-        width: 26px;
+        width: 24px;
       }
     }
 
@@ -234,7 +302,6 @@
       transform: scale(0.96);
     }
 
-    /* En pantallas más angostas que 860px, ajusta los botones al borde izquierdo para que no salgan de pantalla */
     @media (max-width: 860px) {
       .rune-nav-group {
         right: auto;
@@ -263,8 +330,32 @@
   <!-- Capa de chispas de la forja -->
   <div id="sparks-layer"></div>
 
-  <!-- Sidebar Flotante Vertical (60px: Discord, TikTok, Instagram + Catálogo) -->
-  <aside class="social-sidebar" aria-label="Redes sociales y catálogo de La Forja Isekai">
+  <!-- Pestaña para volver a abrir el sidebar si el usuario lo cerró -->
+  <button
+    type="button"
+    id="sidebar-reopen-btn"
+    class="sidebar-reopen-btn"
+    title="Mostrar enlaces"
+    aria-label="Mostrar barra de enlaces"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  </button>
+
+  <!-- Sidebar Flotante Vertical (48px: Discord, TikTok, Instagram + Catálogo) -->
+  <aside id="social-sidebar" class="social-sidebar" aria-label="Redes sociales y catálogo de La Forja Isekai">
+    <!-- Mini botón X para cerrar/ocultar -->
+    <button
+      type="button"
+      id="sidebar-close-btn"
+      class="sidebar-close-btn"
+      title="Ocultar barra"
+      aria-label="Ocultar barra de enlaces"
+    >
+      ✕
+    </button>
+
     <!-- Discord -->
     <a
       href="https://discord.com"
@@ -308,7 +399,7 @@
 
     <!-- Catálogo (Grimorio / Libro de Reliquias) -->
     <a
-      href="https://laforjaisekai.github.io/la-forja/"
+      href="catalogo.html"
       title="Ver Catálogo de La Forja Isekai"
       aria-label="Catálogo"
     >
@@ -487,6 +578,23 @@
       });
     }
 
+    // Mostrar / ocultar sidebar lateral
+    function initSidebarToggle() {
+      const sidebar = document.getElementById('social-sidebar');
+      const closeBtn = document.getElementById('sidebar-close-btn');
+      const reopenBtn = document.getElementById('sidebar-reopen-btn');
+
+      closeBtn.addEventListener('click', () => {
+        sidebar.classList.add('is-hidden');
+        reopenBtn.classList.add('is-visible');
+      });
+
+      reopenBtn.addEventListener('click', () => {
+        sidebar.classList.remove('is-hidden');
+        reopenBtn.classList.remove('is-visible');
+      });
+    }
+
     // Chispas constantes de la forja
     function initForgeSparks() {
       const layer = document.getElementById('sparks-layer');
@@ -526,6 +634,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initSectionNavigation();
+      initSidebarToggle();
       initForgeSparks();
     });
   </script>
