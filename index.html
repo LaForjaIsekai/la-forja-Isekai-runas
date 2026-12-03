@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Forja Isekai — ¡Junta Runas y Consigue Premios!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: #0d0907;
+      background-image: radial-gradient(circle at 50% 85%, #231107 0%, #0d0907 70%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* Contenedor fijo de chispas en toda la pantalla al hacer scroll */
+    #sparks-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    @keyframes riseSpark {
+      0% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--max-opacity, 0.9);
+      }
+      75% {
+        opacity: var(--max-opacity, 0.8);
+      }
+      100% {
+        transform: translateY(-110vh) translateX(var(--drift, 40px)) scale(0.25);
+        opacity: 0;
+      }
+    }
+
+    .spark {
+      position: absolute;
+      bottom: -15px;
+      border-radius: 50%;
+      animation: riseSpark linear infinite;
+      will-change: transform, opacity;
+    }
+
+    /* ========================================================= */
+    /* SIDEBAR FLOTANTE DE REDES + CATÁLOGO (60px, VERTICAL)     */
+    /* ========================================================= */
+    .social-sidebar {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 20px 15px;
+      background: rgba(16, 11, 8, 0.88);
+      border: 1.5px solid rgba(154, 107, 38, 0.45);
+      border-radius: 16px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 230, 150, 0.12);
+      backdrop-filter: blur(6px);
+    }
+
+    .social-sidebar a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      color: #e3c878; /* Tono dorado cálido unificado */
+      transition: transform 0.22s ease, color 0.22s ease, filter 0.22s ease;
+    }
+
+    .social-sidebar a svg {
+      width: 60px;
+      height: 60px;
+      fill: currentColor;
+    }
+
+    .social-sidebar a:hover {
+      color: #fde047;
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.55));
+    }
+
+    .sidebar-divider {
+      width: 38px;
+      height: 1.5px;
+      background: rgba(227, 200, 120, 0.28);
+      border-radius: 2px;
+    }
+
+    @media (max-width: 860px) {
+      .social-sidebar {
+        right: 8px;
+        gap: 14px;
+        padding: 12px 9px;
+      }
+      .social-sidebar a,
+      .social-sidebar a svg {
+        width: 40px;
+        height: 40px;
+      }
+      .sidebar-divider {
+        width: 26px;
+      }
+    }
+
+    /* Contenedor general centrado */
+    .poster-wrapper {
+      width: 100%;
+      max-width: 650px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Columna continua sin espacios entre imágenes */
+    .poster-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-radius: 12px;
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.92),
+        0 0 35px rgba(255, 115, 0, 0.16);
+    }
+
+    /* Cada sección envuelve su imagen y sus flechas laterales sin romper la continuidad */
+    .poster-section {
+      position: relative;
+      width: 100%;
+      display: block;
+    }
+
+    .poster-section:first-child .poster-image {
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .poster-section:last-of-type .poster-image {
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    .poster-image {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Control de navegación rúnico ubicado justo a la izquierda, fuera de la imagen */
+    .rune-nav-group {
+      position: absolute;
+      top: 50%;
+      right: calc(100% + 14px);
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    /* Estilo de piedra rúnica forjada para cada flecha */
+    .rune-arrow-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #35312f 0%, #1d1a18 65%, #12100f 100%);
+      border: 2px solid #595049;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.85),
+        inset 0 1px 2px rgba(255, 255, 255, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.75);
+      color: #67e8f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+      position: relative;
+    }
+
+    .rune-arrow-btn svg {
+      width: 22px;
+      height: 22px;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .rune-arrow-btn:hover {
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      transform: scale(1.08);
+      box-shadow:
+        0 0 16px rgba(56, 189, 248, 0.45),
+        0 8px 20px rgba(0, 0, 0, 0.9),
+        inset 0 1px 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .rune-arrow-btn:hover svg {
+      filter: drop-shadow(0 0 10px #38bdf8) drop-shadow(0 0 18px #0284c7);
+    }
+
+    .rune-arrow-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* En pantallas más angostas que 860px, ajusta los botones al borde izquierdo para que no salgan de pantalla */
+    @media (max-width: 860px) {
+      .rune-nav-group {
+        right: auto;
+        left: 8px;
+        opacity: 0.88;
+      }
+      .rune-arrow-btn {
+        width: 38px;
+        height: 38px;
+      }
+    }
+
+    /* Oculta el texto de referencia visualmente pero lo mantiene editable en el código */
+    .sr-only-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Capa de chispas de la forja -->
+  <div id="sparks-layer"></div>
+
+  <!-- Sidebar Flotante Vertical (60px: Discord, TikTok, Instagram + Catálogo) -->
+  <aside class="social-sidebar" aria-label="Redes sociales y catálogo de La Forja Isekai">
+    <!-- Discord -->
+    <a
+      href="https://discord.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Discord de La Forja Isekai"
+      aria-label="Discord"
+    >
+      <svg viewBox="0 0 24 24">
+        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+      </svg>
+    </a>
+
+    <!-- TikTok -->
+    <a
+      href="https://tiktok.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="TikTok de La Forja Isekai"
+      aria-label="TikTok"
+    >
+      <svg viewBox="0 0 24 24">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+      </svg>
+    </a>
+
+    <!-- Instagram -->
+    <a
+      href="https://instagram.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Instagram de La Forja Isekai"
+      aria-label="Instagram"
+    >
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+      </svg>
+    </a>
+
+    <span class="sidebar-divider"></span>
+
+    <!-- Catálogo (Grimorio / Libro de Reliquias) -->
+    <a
+      href="https://laforjaisekai.github.io/la-forja/"
+      title="Ver Catálogo de La Forja Isekai"
+      aria-label="Catálogo"
+    >
+      <svg viewBox="0 0 24 24">
+        <path d="M12 5.2C10.1 4.1 7.6 3.5 5 3.5c-1.1 0-2.1.2-3 .5v14.8c.9-.3 1.9-.5 3-.5 2.6 0 5.1.6 7 1.7 1.9-1.1 4.4-1.7 7-1.7 1.1 0 2.1.2 3 .5V4c-.9-.3-1.9-.5-3-.5-2.6 0-5.1.6-7 1.7zM4 6.1c.3 0 .7-.1 1-.1 2.1 0 4.2.5 5.8 1.4v10.2C9.2 16.8 7.1 16.3 5 16.3c-.3 0-.7 0-1 .1V6.1zm16 10.3c-.3-.1-.7-.1-1-.1-2.1 0-4.2.5-5.8 1.3V7.4C14.8 6.5 16.9 6 19 6c.3 0 .7.1 1 .1v10.3zM16.5 9.2l-1.3 2.1 1.3 2.1 1.3-2.1-1.3-2.1z"/>
+      </svg>
+    </a>
+  </aside>
+
+  <div class="poster-wrapper">
+    <main class="poster-stack">
+
+      <!-- ========================================================= -->
+      <!-- SECCIÓN 1: RunasD1.jpg (Solo flecha hacia abajo)          -->
+      <!-- ========================================================= -->
+      <section id="sec-1" class="poster-section">
+        <div class="rune-nav-group">
+          <button
+            type="button"
+            class="rune-arrow-btn"
+            data-target="sec-2"
+            title="Ir a la siguiente sección"
+            aria-label="Ir a la siguiente sección"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v14" />
+              <path d="M6 13l6 7 6-7" />
+              <path d="M9 4h6" />
+            </svg>
+          </button>
+        </div>
+
+        <img
+          src="RunasD1.jpg"
+          alt="¡Junta Runas y Consigue Premios! — La Forja Isekai (Parte 1)"
+          class="poster-image"
+        />
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECCIÓN 2: RunasD2.jpg (Flecha arriba y flecha abajo)     -->
+      <!-- ========================================================= -->
+      <section id="sec-2" class="poster-section">
+        <div class="rune-nav-group">
+          <button
+            type="button"
+            class="rune-arrow-btn"
+            data-target="sec-1"
+            title="Volver a la sección anterior"
+            aria-label="Volver a la sección anterior"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V6" />
+              <path d="M6 11l6-7 6 7" />
+              <path d="M9 20h6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="rune-arrow-btn"
+            data-target="sec-3"
+            title="Ir a la siguiente sección"
+            aria-label="Ir a la siguiente sección"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v14" />
+              <path d="M6 13l6 7 6-7" />
+              <path d="M9 4h6" />
+            </svg>
+          </button>
+        </div>
+
+        <img
+          src="RunasD2.jpg"
+          alt="La Forja Isekai — Sistema de Runas (Parte 2)"
+          class="poster-image"
+        />
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECCIÓN 3: RunasD3.jpg (Flecha arriba y flecha abajo)     -->
+      <!-- ========================================================= -->
+      <section id="sec-3" class="poster-section">
+        <div class="rune-nav-group">
+          <button
+            type="button"
+            class="rune-arrow-btn"
+            data-target="sec-2"
+            title="Volver a la sección anterior"
+            aria-label="Volver a la sección anterior"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V6" />
+              <path d="M6 11l6-7 6 7" />
+              <path d="M9 20h6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="rune-arrow-btn"
+            data-target="sec-4"
+            title="Ir a la siguiente sección"
+            aria-label="Ir a la siguiente sección"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v14" />
+              <path d="M6 13l6 7 6-7" />
+              <path d="M9 4h6" />
+            </svg>
+          </button>
+        </div>
+
+        <img
+          src="RunasD3.jpg"
+          alt="La Forja Isekai — Sistema de Runas (Parte 3)"
+          class="poster-image"
+        />
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECCIÓN 4: RunasD4.jpg (Solo flecha hacia arriba)         -->
+      <!-- ========================================================= -->
+      <section id="sec-4" class="poster-section">
+        <div class="rune-nav-group">
+          <button
+            type="button"
+            class="rune-arrow-btn"
+            data-target="sec-3"
+            title="Volver a la sección anterior"
+            aria-label="Volver a la sección anterior"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V6" />
+              <path d="M6 11l6-7 6 7" />
+              <path d="M9 20h6" />
+            </svg>
+          </button>
+        </div>
+
+        <img
+          src="RunasD4.jpg"
+          alt="La Forja Isekai — Sistema de Runas (Parte 4)"
+          class="poster-image"
+        />
+      </section>
+
+      <!-- Textos de referencia guardados en el código para edición -->
+      <div class="sr-only-text">
+        <h1>¡JUNTA RUNAS Y CONSIGUE PREMIOS!</h1>
+        <p>Reúne materiales, extrae su poder y crea reliquias legendarias</p>
+        <p>Cada producto de La Forja Isekai emite una energía mágica que puedes extraer en forma de runa coleccionable para usar en nuestro Discord por premios.</p>
+        <ul>
+          <li>Co-Diseños</li>
+          <li>Sorteos</li>
+          <li>Regalos</li>
+        </ul>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Desplazamiento suave al inicio exacto de la sección destino
+    function initSectionNavigation() {
+      const buttons = document.querySelectorAll('.rune-arrow-btn');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-target');
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    // Chispas constantes de la forja
+    function initForgeSparks() {
+      const layer = document.getElementById('sparks-layer');
+      const sparkCount = 65;
+
+      const colors = [
+        { core: '#fff3b0', glow: '#ff9e00' },
+        { core: '#ffbe0b', glow: '#fb5607' },
+        { core: '#fb8500', glow: '#d00000' }
+      ];
+
+      for (let i = 0; i < sparkCount; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'spark';
+
+        const size = (1.5 + Math.random() * 4).toFixed(1);
+        const palette = colors[Math.floor(Math.random() * colors.length)];
+
+        const drift = ((Math.random() - 0.5) * 140).toFixed(0);
+        const duration = (4 + Math.random() * 7).toFixed(2);
+        const delay = (-Math.random() * 10).toFixed(2);
+        const maxOpacity = (0.45 + Math.random() * 0.55).toFixed(2);
+
+        spark.style.width = `${size}px`;
+        spark.style.height = `${size}px`;
+        spark.style.left = `${Math.random() * 100}vw`;
+        spark.style.backgroundColor = palette.core;
+        spark.style.boxShadow = `0 0 ${size * 2.5}px ${palette.glow}, 0 0 ${size * 4.5}px ${palette.glow}`;
+        spark.style.setProperty('--drift', `${drift}px`);
+        spark.style.setProperty('--max-opacity', maxOpacity);
+        spark.style.animationDuration = `${duration}s`;
+        spark.style.animationDelay = `${delay}s`;
+
+        layer.appendChild(spark);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSectionNavigation();
+      initForgeSparks();
+    });
+  </script>
+</body>
+</html>
