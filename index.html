@@ -13,6 +13,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 56px;
     }
 
     html, body {
@@ -28,8 +29,44 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
+      padding: 64px 16px 24px 16px;
       position: relative;
+    }
+
+    /* ========================================================= */
+    /* BARRA SUPERIOR FIJA                                       */
+    /* ========================================================= */
+    .top-discord-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      min-height: 44px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(22, 15, 11, 0.96) 0%, rgba(14, 10, 7, 0.96) 100%);
+      border-bottom: 1.5px solid rgba(154, 107, 38, 0.55);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      color: #f4ebd9;
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.2px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    @media (max-width: 600px) {
+      .top-discord-banner {
+        font-size: 0.82rem;
+        padding: 8px 10px;
+      }
+      body {
+        padding-top: 58px;
+      }
     }
 
     /* Contenedor fijo de chispas en toda la pantalla al hacer scroll */
@@ -326,6 +363,11 @@
   </style>
 </head>
 <body>
+
+  <!-- Barra Superior Fija -->
+  <header class="top-discord-banner" role="banner">
+    <p>Estos beneficios son solo canjeables en nuestro canal Discord</p>
+  </header>
 
   <!-- Capa de chispas de la forja -->
   <div id="sparks-layer"></div>
